@@ -34,7 +34,7 @@ function App() {
   // Load text pairs from public JSON based on user
   useEffect(() => {
     if (!user) return;
-    fetch(`data/${user}.json`)
+    fetch(`data2/${user}.json`)
       .then((r) => {
         if (!r.ok) throw new Error(`No data file found for user "${user}"`);
         return r.json();

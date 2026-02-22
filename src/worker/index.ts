@@ -6,7 +6,7 @@ const app = new Hono<{ Bindings: Env }>();
 app.get("/api/init", async (c) => {
   await c.env.DB.prepare(
     `
-		CREATE TABLE IF NOT EXISTS ratings (
+		CREATE TABLE IF NOT EXISTS ratings2 (
 			id INTEGER PRIMARY KEY AUTOINCREMENT,
 			user_id TEXT NOT NULL,
 			trial_index INTEGER NOT NULL,
@@ -26,7 +26,7 @@ app.get("/api/progress", async (c) => {
   if (!user) return c.json({ error: "missing user parameter" }, 400);
 
   const { results } = await c.env.DB.prepare(
-    "SELECT trial_index, choice FROM ratings WHERE user_id = ? ORDER BY trial_index",
+    "SELECT trial_index, choice FROM ratings2 WHERE user_id = ? ORDER BY trial_index",
   )
     .bind(user)
     .all();
@@ -48,7 +48,7 @@ app.post("/api/rate", async (c) => {
   }
 
   await c.env.DB.prepare(
-    "INSERT INTO ratings (user_id, trial_index, pair_id, choice) VALUES (?, ?, ?, ?) ON CONFLICT(user_id, trial_index) DO UPDATE SET pair_id = excluded.pair_id, choice = excluded.choice, created_at = datetime('now')",
+    "INSERT INTO ratings2 (user_id, trial_index, pair_id, choice) VALUES (?, ?, ?, ?) ON CONFLICT(user_id, trial_index) DO UPDATE SET pair_id = excluded.pair_id, choice = excluded.choice, created_at = datetime('now')",
   )
     .bind(body.user, body.trialIndex, body.pairId, body.choice)
     .run();
