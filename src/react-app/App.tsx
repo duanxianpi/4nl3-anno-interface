@@ -19,8 +19,14 @@ function getUserFromURL(): string | null {
   return params.get("user");
 }
 
+function getModeFromURL(): string | null {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("mode");
+}
+
 function App() {
   const [user, setUser] = useState<string | null>(getUserFromURL());
+  const [mode, _] = useState<string | null>(getModeFromURL());
   const [data, setData] = useState<TextPair[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [choice, setChoice] = useState<string | null>(null);
@@ -34,7 +40,8 @@ function App() {
   // Load text pairs from public JSON based on user
   useEffect(() => {
     if (!user) return;
-    fetch(`data2/${user}.json`)
+    const base = mode === "overlap" ? "overlap/overlap_" : "data2/";
+    fetch(`${base}${user}.json`)
       .then((r) => {
         if (!r.ok) throw new Error(`No data file found for user "${user}"`);
         return r.json();
@@ -52,7 +59,7 @@ function App() {
       try {
         await fetch("/api/init");
         const res = await fetch(
-          `/api/progress?user=${encodeURIComponent(user)}`,
+          `/api/progress?user=${encodeURIComponent(user)}&mode=${encodeURIComponent(mode || "default")}`,
         );
         const json = (await res.json()) as { ratings: Rating[] };
         const done = new Set(json.ratings.map((r: Rating) => r.trial_index));
@@ -85,6 +92,7 @@ function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           user,
+          mode,
           trialIndex: currentIndex,
           pairId: data[currentIndex].pair_id,
           choice,
